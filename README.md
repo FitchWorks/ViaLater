@@ -1,43 +1,55 @@
-# Persistent Frames, the rendering savior — Keep Item Frames visible from miles away
+# ViaLater ⏳
 
-Welcome to **Persistent Frames**! A simple, incredibly lightweight client-side mod that stops your item frames from despawning when you walk away from them. 
+> **Emulating future mobs and features for past clients (EMF/ETF).**  
+> *Because we're fashionably late.*
 
-Persistent Frames was originally created by **Chino_47**. This is an updated and fully deobfuscated port for modern Minecraft 26.1.2+!
+**ViaLater** is a modular Minecraft Java Edition resource pack designed to provide visual, auditory, and custom entity model emulation for newer game features when playing on older client versions using [ViaBackwards](https://github.com/ViaVersion/ViaBackwards) alongside [Entity Texture Features (ETF)](https://modrinth.com/mod/entity-texture-features) and [Entity Model Features (EMF)](https://modrinth.com/mod/entity-model-features).
 
-## The Pitch
-You've just installed [Bobby](https://modrinth.com/mod/bobby) or [Voxy](https://modrinth.com/mod/voxy). Your render distance is cranked up to 64 chunks, and your base looks beautiful from the mountain miles away... except all your Item Frames have vanished into thin air.
+---
 
-*Stop me if you've heard this one:*
+## 🎯 Features & Backports
 
-### The server says "Delete this", and your client says "No."
-Minecraft servers have a hard limit on how far they track entities. When you walk out of range, the server stops tracking the item frames to save performance, and sends a "Delete Entity" network packet to your client. This mod simply throws that packet in the trash.
+ViaLater uses Minecraft's cascading resource pack overlay system (`pack.mcmeta`) to automatically apply version-appropriate assets depending on your client version:
 
-## How It Works
-By intercepting the `ClientboundRemoveEntitiesPacket` on the client side, this mod forces your client to keep the Item Frame in its active memory. 
+* **26.1 & Below (`backport_to_26_1`)**:
+  * Complete **Sulfur Cube** audio backport (ambient, jumps, squishes, hits, death).
+  * Custom Slime ETF variants and particle overrides (`sulfur_cube_goo`).
+* **1.21.9 & Below (`backport_to_1_21_9`)**:
+  * **Baby Squid & Glow Squid** CEM models (`squid_baby.jem`).
+  * Custom baby squid ETF skin textures and property definitions.
+* **1.21.5 & Below (`backport_to_1_21_5`)**:
+  * **Happy Ghast & Ghastling** ETF texture backport (`ghast2.png` – `ghast4.png`).
+  * Sound and ambient backports.
 
-- **The Server** still gets its performance gain because it stops tracking the frame. 
-- **Your Client** keeps the item frame in memory and hands it off to the vanilla rendering engine.
+---
 
-> [!TIP]
-> **Render Distance Limit**: Even though the frames are kept in memory, Minecraft's rendering engine still has a hard cap to save your GPU. Your item frames will render precisely up to the limit set by your **Entity Distance** slider in your Video Settings (up to 500%). Beyond that radius, they will temporarily cull to save FPS, but will instantly reappear when you get closer!
+## 📦 Requirements
 
-## Installation & Requirements
-To run this mod and keep your frames persistent, you'll need:
-1. **[Fabric Loader](https://fabricmc.net/)** (version **0.15.0 or newer**)
-2. **Minecraft 26.1 or newer** (Tested on 26.1.2 and 26.2).
-3. Drop the `.jar` into your `mods` folder!
+To take full advantage of ViaLater's entity model and texture emulation:
+1. **[Fabric Loader](https://fabricmc.net/)** or **[NeoForge](https://neoforged.net/)**
+2. **[Entity Model Features (EMF)](https://modrinth.com/mod/entity-model-features)**
+3. **[Entity Texture Features (ETF)](https://modrinth.com/mod/entity-texture-features)**
+4. *(Optional)* **[Entity Sound Features (ESF)](https://modrinth.com/mod/entity-sound-features)** or audio companion packs for extended sound variant support.
 
-*(This mod is entirely client-side. You do not need it on the server!)*
+---
 
-## Recommended Companion Mods
-To get the most out of Persistent Frames, we highly recommend running it alongside extended rendering mods:
-- **[Bobby](https://modrinth.com/mod/bobby)** — Caches chunks on your client so you can see terrain far beyond the server's view distance. Persistent Frames acts as the "entity cache" companion to Bobby's "block cache".
-- **[Voxy](https://modrinth.com/mod/voxy)** — Similar to Bobby, providing incredible LOD-based extended render distances.
+## ⚙️ How It Works
 
-## License
-This updated port continues to be licensed under the **Academic Free License (AFL) v. 3.0**, in accordance with the original creator's license. 
-You can find the full terms in the [LICENSE](LICENSE) file.
+1. **Protocol Backporting**: ViaBackwards maps newer entities and mobs into older vanilla equivalents (e.g., Happy Ghasts to Ghasts with scale modifiers, baby squids with attribute scales).
+2. **Client-Side Model & Texture Matching**: ETF and EMF evaluate entity metadata, translation keys (`vb.entity.*`), and attribute scales (`minecraft:scale`) to dynamically render the authentic model and textures on older clients.
 
-## Credits
-- **Chino_47**: For the genius and incredibly lightweight original implementation of Persistent Frames. 
-- **Mojang Studios**: For eventually making their game code unobfuscated! 
+---
+
+## 📜 Credits & Attribution
+
+* **Mojang Studios**: Original Minecraft assets, base models, and sound effects.
+* **Traben**: Author of Entity Texture Features (ETF) and Entity Model Features (EMF).
+* **Ewan Howell**: CEM models created using the CEM Template Loader Blockbench plugin.
+* **ViaVersion & ViaBackwards Teams**: Protocol backporting tools.
+
+---
+
+## 📄 License
+
+* **Configurations & Logic**: Licensed under the [GNU Lesser General Public License v3.0](https://www.gnu.org/licenses/lgpl-3.0.html).
+* **Textures & Models**: Personal and gameplay usage in Minecraft Java Edition. See `Credits.txt` for upstream asset attributions.
