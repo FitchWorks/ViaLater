@@ -1,16 +1,16 @@
-Persistent Frames License
+ViaLater Resource Pack License
+
 Copyright (c) 2026
 
-This project is licensed under the Academic Free License ("AFL") v. 3.0, continuing the licensing established by the original author, Chino_47.
+1. CODE & CONFIGURATIONS (LGPLv3):
+The configuration files, JSON definitions, EMF/ETF properties files, and utility scripts contained within this project are licensed under the GNU Lesser General Public License (LGPL) version 3.0 or later.
+Full text: https://www.gnu.org/licenses/lgpl-3.0.html
 
-1. PERMISSIVE USE AND MODIFICATION:
-You are completely free to use, modify, and distribute this software in source and binary forms. You may incorporate this code into your own projects (including proprietary ones) without being required to release your derivative works under the same license.
+2. ASSETS, TEXTURES & MODELS:
+The custom textures, sound configurations, and entity model definitions are provided for personal and non-commercial gameplay usage in Minecraft Java Edition. Attribution must be preserved when distributing derivative works.
 
-2. ATTRIBUTION:
-You must include a copy of this license and the original copyright notice in any distributions of this software or substantial portions of it.
-
-3. ORIGINAL CREDITS:
-The original concept and implementation of Persistent Frames was created by Chino_47. This updated port honors that original work. 
-
-You can find the full text of the Academic Free License (AFL) v. 3.0 online at: 
-https://opensource.org/licenses/AFL-3.0
+3. CREDITS & ATTRIBUTIONS:
+- Mojang Studios: Original base textures, sound assets, and entity concepts (https://minecraft.net).
+- Traben: Entity Texture Features (ETF) and Entity Model Features (EMF) mod ecosystem.
+- Ewan Howell: CEM models generated using the Blockbench CEM Template Loader plugin (https://ewanhowell.com).
+- ViaVersion & ViaBackwards Teams: Protocol translation and backporting framework.
