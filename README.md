@@ -5,3 +5,7 @@
 ## Overview
 - Emulates models, sounds, and textures for backported mobs and features.
 - Structured with version-specific overlay directories for maximum client compatibility.
+
+## Recommended Companion Packs
+- **Baby Animals Model Backport**: Provides proper vanilla baby entity proportions.
+- **Fresh Animations** (Optional): Enhanced fluid animations.
