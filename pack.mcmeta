@@ -1,0 +1,55 @@
+{
+  "pack": {
+    "description": "§dViaLater§r §5—§r §dEmulating future mobs for past clients (EMF/ETF). §7Because we're fashionably late.",
+    "pack_format": 90,
+    "supported_formats": {"min_inclusive": 43, "max_inclusive": 999},
+    "min_format": 43,
+    "max_format": 999
+  },
+  "overlays": {
+    "entries": [
+      {
+        "directory": "backport_to_26_2",
+        "formats": {"min_inclusive": 43, "max_inclusive": 89},
+        "min_format": 43,
+        "max_format": 89
+      },
+      {
+        "directory": "backport_to_26_1",
+        "formats": {"min_inclusive": 43, "max_inclusive": 84},
+        "min_format": 43,
+        "max_format": 84
+      },
+      {
+        "directory": "backport_to_1_21_11",
+        "formats": {"min_inclusive": 43, "max_inclusive": 75},
+        "min_format": 43,
+        "max_format": 75
+      },
+      {
+        "directory": "backport_to_1_21_9",
+        "formats": {"min_inclusive": 43, "max_inclusive": 69},
+        "min_format": 43,
+        "max_format": 69
+      },
+      {
+        "directory": "backport_to_1_21_6",
+        "formats": {"min_inclusive": 43, "max_inclusive": 64},
+        "min_format": 43,
+        "max_format": 64
+      },
+      {
+        "directory": "backport_to_1_21_5",
+        "formats": {"min_inclusive": 43, "max_inclusive": 55},
+        "min_format": 43,
+        "max_format": 55
+      },
+      {
+        "directory": "backport_to_1_21_4",
+        "formats": {"min_inclusive": 43, "max_inclusive": 46},
+        "min_format": 43,
+        "max_format": 46
+      }
+    ]
+  }
+}
