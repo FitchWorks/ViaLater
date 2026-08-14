@@ -9,3 +9,6 @@
 ## Recommended Companion Packs
 - **Baby Animals Model Backport**: Provides proper vanilla baby entity proportions.
 - **Fresh Animations** (Optional): Enhanced fluid animations.
+
+## Credits & Attribution
+See `Credits.txt` for detailed asset and library credits.

@@ -1,0 +1,3 @@
+Mojang Studios: https://minecraft.net (Original base models and textures)
+Ewan Howell: https://ewanhowell.com (CEM models generated using the CEM Template Loader Blockbench plugin)
+Owen1212055/mc-assets: https://github.com/Owen1212055/mc-assets (Source reference for vanilla textures and models)
