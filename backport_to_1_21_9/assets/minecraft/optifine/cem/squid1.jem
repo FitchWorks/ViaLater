@@ -1,0 +1,205 @@
+{
+  "credit": "Made with Blockbench",
+  "textureSize": [
+    64,
+    64
+  ],
+  "models": [
+    {
+      "part": "body",
+      "id": "body",
+      "invertAxis": "xy",
+      "translate": [
+        0,
+        0,
+        0
+      ],
+      "attach": false,
+      "animations": [
+        {
+          "this.rx": "torad(-90)",
+          "this.ry": "torad(180)"
+        }
+      ],
+      "submodels": [
+        {
+          "id": "head",
+          "invertAxis": "xy",
+          "translate": [0, -1, -2.5],
+          "boxes": [
+            {"coordinates": [-2.5, 0.01, 1.5, 5, 4, 7], "textureOffset": [0, 24]},
+            {"coordinates": [-2.5, 0.01, 6.6, 5, 4, 0], "textureOffset": [0, 35]}
+          ]
+        },
+        {
+          "id": "shell",
+          "invertAxis": "xy",
+          "translate": [0, -1, -2.5],
+          "boxes": [
+            {"coordinates": [-3.5, 4, -3.5, 7, 4, 7], "textureOffset": [0, 0]},
+            {"coordinates": [-3.5, 0, -3.5, 7, 4, 9], "textureOffset": [0, 11]},
+            {"coordinates": [-3.5, 0, 2.5, 7, 4, 0], "textureOffset": [23, 11]}
+          ]
+        },
+        {
+          "id": "upper_mouth",
+          "invertAxis": "xy",
+          "translate": [0, -1, -2.5],
+          "boxes": [
+            {"coordinates": [-2.5, 2.01, 6.4, 5, 2, 2], "textureOffset": [24, 24], "sizeAdd": -0.001}
+          ]
+        },
+        {
+          "id": "inner_mouth",
+          "invertAxis": "xy",
+          "translate": [0, -1, -2.5],
+          "boxes": [
+            {"coordinates": [-1.5, 1.01, 6.4, 3, 2, 2], "textureOffset": [24, 32]}
+          ]
+        },
+        {
+          "id": "lower_mouth",
+          "invertAxis": "xy",
+          "translate": [0, -1, -2.5],
+          "boxes": [
+            {"coordinates": [-2.5, 0.01, 6.4, 5, 2, 2], "textureOffset": [24, 28], "sizeAdd": -0.001}
+          ]
+        }
+      ]
+    },
+    {
+      "part": "head",
+      "id": "head",
+      "attach": false
+    },
+    {
+      "part": "tentacle0",
+      "id": "tentacle0",
+      "attach": false
+    },
+    {
+      "part": "tentacle1",
+      "id": "tentacle1",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        5,
+        -18,
+        0
+      ],
+      "rotate": [
+        0,
+        -90,
+        0
+      ]
+    },
+    {
+      "part": "tentacle2",
+      "id": "tentacle2",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        3.5,
+        -18,
+        -3.5
+      ],
+      "rotate": [
+        0,
+        -45,
+        0
+      ]
+    },
+    {
+      "part": "tentacle3",
+      "id": "tentacle3",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        0,
+        -18,
+        -5
+      ]
+    },
+    {
+      "part": "tentacle4",
+      "id": "tentacle4",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        -3.5,
+        -18,
+        -3.5
+      ],
+      "rotate": [
+        0,
+        45,
+        0
+      ]
+    },
+    {
+      "part": "tentacle5",
+      "id": "tentacle5",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        -5,
+        -18,
+        0
+      ],
+      "rotate": [
+        0,
+        90,
+        0
+      ]
+    },
+    {
+      "part": "tentacle6",
+      "id": "tentacle6",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        -3.5,
+        -18,
+        3.5
+      ],
+      "rotate": [
+        0,
+        135,
+        0
+      ]
+    },
+    {
+      "part": "tentacle7",
+      "id": "tentacle7",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        0,
+        -18,
+        5
+      ],
+      "rotate": [
+        0,
+        -180,
+        0
+      ]
+    },
+    {
+      "part": "tentacle8",
+      "id": "tentacle8",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        3.5,
+        -18,
+        3.5
+      ],
+      "rotate": [
+        0,
+        -135,
+        0
+      ]
+    }
+  ],
+  "texture": "textures/entity/nautilus/nautilus_baby.png"
+}
