@@ -18,7 +18,7 @@
       "animations": [
         {
           "this.rx": "torad(-90)",
-          "this.ry": "torad(180)"
+          "this.ry": "torad(135)"
         }
       ],
       "submodels": [
