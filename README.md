@@ -8,11 +8,12 @@ When you join a newer server using **ViaBackwards**, brand-new mobs usually get 
 
 ## What's included
 
-* **Nautilus & zombie nautilus** — Custom 3D models, including baby variants (replaces squids & glow squids).
-* **Happy ghasts & ghastlings** — Authentic textures, baby scaling, and custom audio.
-* **Sulfur cubes** — Full textures and custom squishy sound effects (replaces slimes).
-* **Copper chests** — Textures for every oxidation stage (base, exposed, weathered, oxidized) on both single and double chests.
-* **Sulfur Caves blocks (CTM)** — In the `sulfur_caves` biome, naturally generating terrain blocks are dynamically reskinned:
+* **Nautilus & Zombie Nautilus** `[EMF]` — Custom 3D models for adult and baby variants with decently close swimming animations (replaces squids & glow squids). Saddles coming soon.
+* **Happy Ghasts & Ghastlings** `[ETF + ESF]` — Vanilla textures and audio. Harnesses coming soon.
+
+* **Sulfur Cubes** `[ETF + ESF]` — Full textures and vanilla squishy sound effects (not 1:1 model, just textures on slimes).
+* **Copper Chests** `[ETF]` — Textures for every oxidation stage (base, exposed, weathered, oxidized) on both single and double chests, while in the chunk area.
+* **Sulfur Caves blocks** `[CTM / Continuity]` — In the `sulfur_caves` biome, naturally-generating terrain blocks are dynamically reskinned:
   * `sandstone` → **`sulfur`**
   * `granite` → **`cinnabar`**
   * `end_stone` → **`potent_sulfur`**
@@ -46,7 +47,7 @@ The server you connect to must be running:
 
 ## Version compatibility
 
-* **Tested & working:** `1.21.5`
+* **Tested & working:** `1.21.5`, `1.20.6`
 * **Roadmap goal:** Expanding compatibility down to `1.20.1`
 
 ---
