@@ -12,21 +12,28 @@ When you join a newer server using **ViaBackwards**, brand-new mobs usually get 
 * **Happy ghasts & ghastlings** — Authentic textures, baby scaling, and custom audio.
 * **Sulfur cubes** — Full textures and custom squishy sound effects (replaces slimes).
 * **Copper chests** — Textures for every oxidation stage (base, exposed, weathered, oxidized) on both single and double chests.
+* **Sulfur Caves blocks (CTM)** — In the `sulfur_caves` biome, naturally generating terrain blocks are dynamically reskinned:
+  * `sandstone` → **`sulfur`**
+  * `granite` → **`cinnabar`**
+  * `end_stone` → **`potent_sulfur`**
+  * `pointed_dripstone` → **`sulfur_spike`**
 
 ---
 
 ## Quick setup
 
 ### 1. Client requirements (your game)
-You need custom model and texture support enabled:
+You need custom model, texture, and/or connected texture support enabled:
 * **[Entity Texture Features (ETF)](https://modrinth.com/mod/entitytexturefeatures)** — required for custom entity textures.
 * **[Entity Model Features (EMF)](https://modrinth.com/mod/entity-model-features)** — required for custom 3D mob models.
 * *(Optional)* **[Entity Sound Features (ESF)](https://modrinth.com/mod/esf)** — for custom mob audio effects.
+* *(Optional)* **[Continuity](https://modrinth.com/mod/continuity)** — required for biome-dependent block reskinning (CTM). *(Note: Block reskinning has only been tested in Continuity so far, should work on most CTM-compatible mods like Fusion, Optifine, etc.).*
 
-*(Note: Most features rely on ETF and EMF properties and are not fully OptiFine compatible, so results will be unexpected if using OptiFine.)*
+*(Note: Most entity features rely on ETF and EMF properties and are not fully OptiFine compatible, so results will be unexpected if using OptiFine.)*
 
 ### 2. Install the pack
-1. Download the latest release `.zip` from the Releases page (or Modrinth).
+Here's how to install if you don't use a launcher like CurseForge or Prism:
+1. Download the latest release `.zip` from the Releases page.
 2. Drop the `.zip` into your `.minecraft/resourcepacks/` folder.
 3. Enable **ViaLater** in your in-game Resource Packs menu.
 
