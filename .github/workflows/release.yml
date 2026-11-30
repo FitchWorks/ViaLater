@@ -1,0 +1,321 @@
+# One-time GitHub repository setup for the review-gated release workflow:
+# 1. Create a GitHub Environment named "release" (Settings -> Environments -> release)
+#    and add yourself under "Required reviewers". The workflow pauses after the
+#    "build-and-review" job so you can inspect the Actions summary and download the
+#    built .zip artifacts before approving publication.
+# 2. Configure repository or "release" environment secrets (project IDs may also be
+#    stored as repository/environment variables):
+#      - MODRINTH_TOKEN, MODRINTH_PROJECT_ID
+#      - CURSEFORGE_TOKEN, CURSEFORGE_PROJECT_ID
+
+name: Build, Review & Publish Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 26.11.19)'
+        required: true
+        type: string
+      version_type:
+        description: 'Release stability'
+        required: true
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - beta
+          - alpha
+      targets:
+        description: 'Pack variants to build and publish'
+        required: true
+        default: 'both'
+        type: choice
+        options:
+          - both
+          - modern
+          - legacy
+      changelog:
+        description: 'Release notes (Markdown; use \n for line breaks)'
+        required: true
+        type: string
+      modern_game_versions:
+        description: 'Minecraft versions/range for 1.21.4+ overlay build'
+        required: true
+        default: '[1.21.4, 26.2]'
+        type: string
+      legacy_game_versions:
+        description: 'Minecraft versions/range for 1.20.1-1.21.1 flat build'
+        required: true
+        default: '[1.20.1, 1.21.1]'
+        type: string
+      publish_to:
+        description: 'Where to publish after review'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - dry-run
+          - all
+          - github-only
+          - github-and-modrinth
+          - modrinth-and-curseforge
+      github_draft:
+        description: 'Create GitHub Release as a draft'
+        required: true
+        default: false
+        type: boolean
+
+jobs:
+  build-and-review:
+    runs-on: ubuntu-latest
+    outputs:
+      clean_version: ${{ steps.meta.outputs.clean_version }}
+      tag_name: ${{ steps.meta.outputs.tag_name }}
+      changelog: ${{ steps.meta.outputs.changelog }}
+      modern_game_versions: ${{ steps.meta.outputs.modern_game_versions }}
+      legacy_game_versions: ${{ steps.meta.outputs.legacy_game_versions }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare and validate release inputs
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_VERSION_TYPE: ${{ inputs.version_type }}
+          INPUT_TARGETS: ${{ inputs.targets }}
+          INPUT_CHANGELOG: ${{ inputs.changelog }}
+          INPUT_MODERN_VERSIONS: ${{ inputs.modern_game_versions }}
+          INPUT_LEGACY_VERSIONS: ${{ inputs.legacy_game_versions }}
+          INPUT_PUBLISH_TO: ${{ inputs.publish_to }}
+          INPUT_GITHUB_DRAFT: ${{ inputs.github_draft }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import sys
+          import uuid
+
+          def normalize_version(raw: str) -> str:
+              ver = raw.strip()
+              if ver.startswith(("v", "V")):
+                  ver = ver[1:]
+              if not ver or ver in {".", ".."} or not re.fullmatch(r"[A-Za-z0-9._+-]+", ver):
+                  raise ValueError(f"Invalid version '{raw}'. Expected [A-Za-z0-9._+-].")
+              return ver
+
+          def normalize_game_versions(raw: str) -> str:
+              parts = []
+              buf = []
+              depth = 0
+              for ch in raw.replace("\r\n", "\n"):
+                  if ch in "[(":
+                      depth += 1
+                      buf.append(ch)
+                  elif ch in "])":
+                      depth = max(0, depth - 1)
+                      buf.append(ch)
+                  elif depth == 0 and ch in "\n,;":
+                      token = "".join(buf).strip()
+                      if token:
+                          parts.append(token)
+                      buf = []
+                  else:
+                      buf.append(ch)
+              tail = "".join(buf).strip()
+              if tail:
+                  parts.append(tail)
+              return "\n".join(parts)
+
+          def write_output(fh, key: str, value: str) -> None:
+              delim = f"EOF_{uuid.uuid4().hex}"
+              while delim in value:
+                  delim = f"EOF_{uuid.uuid4().hex}"
+              fh.write(f"{key}<<{delim}\n{value}\n{delim}\n")
+
+          clean_version = normalize_version(os.environ["INPUT_VERSION"])
+          tag_name = f"v{clean_version}"
+
+          raw_changelog = os.environ["INPUT_CHANGELOG"]
+          changelog = raw_changelog.replace("\\r\\n", "\n").replace("\\n", "\n").strip()
+          if not changelog:
+              raise ValueError("Changelog must not be empty.")
+
+          targets = os.environ["INPUT_TARGETS"]
+          modern_versions = normalize_game_versions(os.environ["INPUT_MODERN_VERSIONS"])
+          legacy_versions = normalize_game_versions(os.environ["INPUT_LEGACY_VERSIONS"])
+
+          if targets != "legacy" and not modern_versions:
+              raise ValueError("modern_game_versions must not be empty when building the modern target.")
+          if targets != "modern" and not legacy_versions:
+              raise ValueError("legacy_game_versions must not be empty when building the legacy target.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out_fh:
+              write_output(out_fh, "clean_version", clean_version)
+              write_output(out_fh, "tag_name", tag_name)
+              write_output(out_fh, "changelog", changelog)
+              write_output(out_fh, "modern_game_versions", modern_versions)
+              write_output(out_fh, "legacy_game_versions", legacy_versions)
+
+          resolved_versions = []
+          if targets != "legacy":
+              resolved_versions.append(f"`{clean_version}+1.21.4`")
+          if targets != "modern":
+              resolved_versions.append(f"`{clean_version}+1.20.1-1.21.1`")
+
+          summary_lines = [
+              "# ViaLater Release Review",
+              "",
+              "## Release Configuration & Review",
+              f"- **Tag:** `{tag_name}`",
+              f"- **Version Type:** `{os.environ['INPUT_VERSION_TYPE']}`",
+              f"- **Targets:** `{targets}`",
+              f"- **Publish Destination:** `{os.environ['INPUT_PUBLISH_TO']}`",
+              f"- **GitHub Draft:** `{os.environ['INPUT_GITHUB_DRAFT']}`",
+              f"- **Platform Version Strings:** {', '.join(resolved_versions)}",
+              "",
+              "### Target Game Versions",
+          ]
+          if targets != "legacy":
+              summary_lines.extend(["- **Modern (1.21.4+):**", "```text", modern_versions, "```"])
+          if targets != "modern":
+              summary_lines.extend(["- **Legacy (1.20.1-1.21.1):**", "```text", legacy_versions, "```"])
+          summary_lines.extend(["", "### Changelog Preview", "", changelog, ""])
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as sum_fh:
+              sum_fh.write("\n".join(summary_lines))
+          PY
+
+      - name: Package resource pack variants
+        run: |
+          python .github/scripts/package_packs.py \
+            --version "${{ steps.meta.outputs.clean_version }}" \
+            --targets "${{ inputs.targets }}" \
+            --output-dir dist \
+            --summary-file "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload built packs for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: vialater-release-packs
+          path: dist/*.zip
+          retention-days: 14
+
+  publish:
+    needs: build-and-review
+    if: ${{ inputs.publish_to != 'dry-run' }}
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download built release packs
+        uses: actions/download-artifact@v4
+        with:
+          name: vialater-release-packs
+          path: dist
+
+      - name: Create GitHub Release
+        id: github_release
+        if: ${{ inputs.publish_to == 'all' || inputs.publish_to == 'github-only' || inputs.publish_to == 'github-and-modrinth' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.build-and-review.outputs.tag_name }}
+          name: ViaLater ${{ needs.build-and-review.outputs.tag_name }}
+          draft: ${{ inputs.github_draft }}
+          prerelease: ${{ inputs.version_type != 'release' }}
+          files: dist/*.zip
+          body: |
+            ${{ needs.build-and-review.outputs.changelog }}
+
+            ---
+            ### Which file should I download?
+            - **Minecraft `1.21.4+`**: Download `ViaLater-${{ needs.build-and-review.outputs.clean_version }}+1.21.4.zip` (uses resource pack overlays).
+            - **Minecraft `1.20.1` – `1.21.1`**: Download `ViaLater-${{ needs.build-and-review.outputs.clean_version }}+1.20.1-1.21.1.zip` (flat layout without overlay directories).
+
+      - name: Publish Modern (1.21.4+) to Modrinth & CurseForge
+        id: publish_modern
+        if: ${{ inputs.targets != 'legacy' && (inputs.publish_to == 'all' || inputs.publish_to == 'github-and-modrinth' || inputs.publish_to == 'modrinth-and-curseforge') }}
+        uses: Kira-NT/mc-publish@v3
+        with:
+          modrinth-id: ${{ secrets.MODRINTH_PROJECT_ID || vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-featured: ${{ inputs.version_type == 'release' }}
+          curseforge-id: ${{ (inputs.publish_to == 'all' || inputs.publish_to == 'modrinth-and-curseforge') && (secrets.CURSEFORGE_PROJECT_ID || vars.CURSEFORGE_PROJECT_ID) || '' }}
+          curseforge-token: ${{ (inputs.publish_to == 'all' || inputs.publish_to == 'modrinth-and-curseforge') && secrets.CURSEFORGE_TOKEN || '' }}
+          files: dist/ViaLater-${{ needs.build-and-review.outputs.clean_version }}+1.21.4.zip
+          name: ViaLater ${{ needs.build-and-review.outputs.clean_version }} (1.21.4+)
+          version: ${{ needs.build-and-review.outputs.clean_version }}+1.21.4
+          version-type: ${{ inputs.version_type }}
+          loaders: minecraft
+          game-versions: ${{ needs.build-and-review.outputs.modern_game_versions }}
+          game-version-filter: releases
+          changelog: ${{ needs.build-and-review.outputs.changelog }}
+          fail-mode: skip
+          dependencies: |
+            entitytexturefeatures(required){modrinth:entitytexturefeatures}{curseforge:568563}#(ignore:github)
+            entity-model-features(required){modrinth:entity-model-features}{curseforge:844662}#(ignore:github)
+            esf(optional){modrinth:esf}{curseforge:1060324}#(ignore:github)
+            continuity(optional){modrinth:continuity}{curseforge:531351}#(ignore:github)
+
+      - name: Publish Legacy (1.20.1-1.21.1) to Modrinth & CurseForge
+        id: publish_legacy
+        if: ${{ inputs.targets != 'modern' && (inputs.publish_to == 'all' || inputs.publish_to == 'github-and-modrinth' || inputs.publish_to == 'modrinth-and-curseforge') }}
+        uses: Kira-NT/mc-publish@v3
+        with:
+          modrinth-id: ${{ secrets.MODRINTH_PROJECT_ID || vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-featured: ${{ inputs.version_type == 'release' }}
+          curseforge-id: ${{ (inputs.publish_to == 'all' || inputs.publish_to == 'modrinth-and-curseforge') && (secrets.CURSEFORGE_PROJECT_ID || vars.CURSEFORGE_PROJECT_ID) || '' }}
+          curseforge-token: ${{ (inputs.publish_to == 'all' || inputs.publish_to == 'modrinth-and-curseforge') && secrets.CURSEFORGE_TOKEN || '' }}
+          files: dist/ViaLater-${{ needs.build-and-review.outputs.clean_version }}+1.20.1-1.21.1.zip
+          name: ViaLater ${{ needs.build-and-review.outputs.clean_version }} (1.20.1-1.21.1)
+          version: ${{ needs.build-and-review.outputs.clean_version }}+1.20.1-1.21.1
+          version-type: ${{ inputs.version_type }}
+          loaders: minecraft
+          game-versions: ${{ needs.build-and-review.outputs.legacy_game_versions }}
+          game-version-filter: releases
+          changelog: ${{ needs.build-and-review.outputs.changelog }}
+          fail-mode: skip
+          dependencies: |
+            entitytexturefeatures(required){modrinth:entitytexturefeatures}{curseforge:568563}#(ignore:github)
+            entity-model-features(required){modrinth:entity-model-features}{curseforge:844662}#(ignore:github)
+            esf(optional){modrinth:esf}{curseforge:1060324}#(ignore:github)
+            continuity(optional){modrinth:continuity}{curseforge:531351}#(ignore:github)
+
+      - name: Write published links summary
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_RELEASE_URL: ${{ steps.github_release.outputs.url }}
+          MODERN_MR_URL: ${{ steps.publish_modern.outputs.modrinth-url }}
+          MODERN_CF_URL: ${{ steps.publish_modern.outputs.curseforge-url }}
+          LEGACY_MR_URL: ${{ steps.publish_legacy.outputs.modrinth-url }}
+          LEGACY_CF_URL: ${{ steps.publish_legacy.outputs.curseforge-url }}
+        run: |
+          {
+            echo "## Published Release Links"
+            echo ""
+            if [ -n "$GITHUB_RELEASE_URL" ]; then
+              echo "- **GitHub Release:** $GITHUB_RELEASE_URL"
+            fi
+            if [ -n "$MODERN_MR_URL" ]; then
+              echo "- **Modern (1.21.4+) Modrinth:** $MODERN_MR_URL"
+            fi
+            if [ -n "$MODERN_CF_URL" ]; then
+              echo "- **Modern (1.21.4+) CurseForge:** $MODERN_CF_URL"
+            fi
+            if [ -n "$LEGACY_MR_URL" ]; then
+              echo "- **Legacy (1.20.1-1.21.1) Modrinth:** $LEGACY_MR_URL"
+            fi
+            if [ -n "$LEGACY_CF_URL" ]; then
+              echo "- **Legacy (1.20.1-1.21.1) CurseForge:** $LEGACY_CF_URL"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
