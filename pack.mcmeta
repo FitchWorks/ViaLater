@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "§dViaLater§r §5—§r §dEmulating future mobs for past clients (EMF/ETF). §7Because we're fashionably late.",
+    "description": "§dViaLater§r §5—§r §dEmulating future mobs for past clients (EMF/ETF). §7Update procrastination enabler",
     "pack_format": 98,
     "supported_formats": {"min_inclusive": 43, "max_inclusive": 999},
     "min_format": 43,

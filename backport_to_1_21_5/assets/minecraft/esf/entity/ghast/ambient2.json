@@ -1,0 +1,12 @@
+{
+  "subtitle": "subtitles.vb.entity.ghastling.ambient",
+  "sounds": [
+    "custom/ghastling/ghastling1",
+    "custom/ghastling/ghastling2",
+    "custom/ghastling/ghastling3",
+    "custom/ghastling/ghastling4",
+    "custom/ghastling/ghastling5",
+    "custom/ghastling/ghastling6",
+    "custom/ghastling/ghastling7"
+  ]
+}

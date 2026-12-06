@@ -1,0 +1,10 @@
+{
+  "subtitle": "subtitles.vb.entity.ghastling.hurt",
+  "sounds": [
+    "custom/ghastling/hurt1",
+    "custom/ghastling/hurt2",
+    "custom/ghastling/hurt3",
+    "custom/ghastling/hurt4",
+    "custom/ghastling/hurt5"
+  ]
+}

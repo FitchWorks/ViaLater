@@ -1,0 +1,11 @@
+{
+  "subtitle": "subtitles.vb.entity.happy_ghast.hurt",
+  "sounds": [
+    "custom/happy_ghast/hurt1",
+    "custom/happy_ghast/hurt2",
+    "custom/happy_ghast/hurt3",
+    "custom/happy_ghast/hurt4",
+    "custom/happy_ghast/hurt5",
+    "custom/happy_ghast/hurt6"
+  ]
+}
